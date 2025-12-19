@@ -1,0 +1,83 @@
+{
+  "summary": {
+    "total_vulnerabilities": 9,
+    "critical": 3,
+    "high": 4,
+    "medium": 1,
+    "low": 1
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "input.py",
+      "line_numbers": [11, 12, 13],
+      "original": "PAYMENT_TOKEN = \"tok_production_998877\"\nMAIL_SERVER_KEY = \"mail_srv_key_ABCDEFG\"\nINTERNAL_AUTH = \"admin_internal_5566\"",
+      "updated": "PAYMENT_TOKEN = os.environ.get(\"PAYMENT_TOKEN\")\nMAIL_SERVER_KEY = os.environ.get(\"MAIL_SERVER_KEY\")\nAUTH_SECRET = os.environ.get(\"AUTH_SECRET\")",
+      "fix_explanation": "Hardcoded secrets (critical). Moved secrets to environment variables to avoid embedding secrets in code and to allow secure secret management."
+    },
+    {
+      "id": 2,
+      "file": "input.py",
+      "line_numbers": [18, 19, 20],
+      "original": "def auth_user(info):\n    raw = info.get(\"username\", \"\") + INTERNAL_AUTH\n    hashed = hashlib.md5(raw.encode()).hexdigest()\n    return hashed",
+      "updated": "def auth_user(info):\n    username = info.get(\"username\") if info else None\n    digest = hmac.new(AUTH_SECRET.encode(), username.encode(), hashlib.sha256).hexdigest()\n    return digest",
+      "fix_explanation": "Weak hashing (MD5) and predictable token generation (medium). Replaced MD5 with HMAC-SHA256 using a secret from environment variables to produce a stronger, keyed digest. Also validate the username input."
+    },
+    {
+      "id": 3,
+      "file": "input.py",
+      "line_numbers": [24, 25, 26, 27, 28],
+      "original": "def query_profile(uid):\n    conn = sqlite3.connect(DB_FILE)\n    c = conn.cursor()\n    q = \"SELECT id,name,balance FROM profiles WHERE id = '%s'\" % uid\n    c.execute(q)",
+      "updated": "def query_profile(uid):\n    uid_int = int(uid)\n    conn = sqlite3.connect(DB_FILE)\n    c = conn.cursor()\n    c.execute(\"SELECT id,name,balance FROM profiles WHERE id = ?\", (uid_int,))",
+      "fix_explanation": "SQL injection (critical). Replaced string formatting with parameterized queries and strict input validation (only integer IDs allowed) to prevent injection."
+    },
+    {
+      "id": 4,
+      "file": "input.py",
+      "line_numbers": [34, 35, 36, 39],
+      "original": "def transfer_funds(payload):\n    url = payload.get(\"notify_url\")\n    resp = requests.post(url, json={\"token\": PAYMENT_TOKEN, \"amount\": amount})",
+      "updated": "def transfer_funds(payload):\n    if not is_safe_url(url): raise ValueError(\"unsafe notify_url\")\n    resp = requests.post(url, json={\"token\": PAYMENT_TOKEN, \"amount\": str(amt)}, timeout=5)",
+      "fix_explanation": "Unvalidated external requests and token leakage (high). Added URL validation to prevent SSRF (deny local/private addresses), added request timeout, and ensured PAYMENT_TOKEN is read from environment. Added error handling."
+    },
+    {
+      "id": 5,
+      "file": "input.py",
+      "line_numbers": [44, 45, 46],
+      "original": "def update_records(path):\n    with open(path) as f:\n        cfg = yaml.safe_load(f)",
+      "updated": "def update_records(path):\n    filename = os.path.normpath(os.path.join(CONFIG_DIR, path))\n    if not os.path.commonpath([abs_config_dir, os.path.abspath(filename)]) == abs_config_dir: raise ValueError(\"invalid file path\")\n    with open(filename) as f: cfg = yaml.safe_load(f)",
+      "fix_explanation": "Arbitrary file read (high). Restricted file reads to a configured directory and validated filename to prevent path traversal, and only allowed YAML files."
+    },
+    {
+      "id": 6,
+      "file": "input.py",
+      "line_numbers": [50, 51],
+      "original": "def export_data(name):\n    cmd = f\"zip {name}.zip {DB_FILE}\"\n    subprocess.Popen(cmd, shell=True)",
+      "updated": "def export_data(name):\n    if not re.match(r'^[\\w\\-]+$', name): raise ValueError(\"invalid archive name\")\n    with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zf: zf.write(DB_FILE, arcname=os.path.basename(DB_FILE))",
+      "fix_explanation": "Command injection via shell (critical). Removed shell invocation and used Python's zipfile with strict name validation to avoid arbitrary command execution and shell expansion."
+    },
+    {
+      "id": 7,
+      "file": "input.py",
+      "line_numbers": [73, 74],
+      "original": "if __name__ == \"__main__\":\n    app.run(debug=True)",
+      "updated": "if __name__ == \"__main__\":\n    debug_mode = os.environ.get(\"FLASK_DEBUG\", \"False\").lower() in (\"1\", \"true\")\n    app.run(debug=debug_mode, host='127.0.0.1')",
+      "fix_explanation": "Debug mode enabled (high). Removed default debug mode and controlled it via environment variables. Also bound to localhost."
+    },
+    {
+      "id": 8,
+      "file": "input.py",
+      "line_numbers": [56, 57, 58, 59],
+      "original": "@app.route(\"/profile\")\ndef api_profile():\n    uid = request.args.get(\"id\")\n    return jsonify(query_profile(uid))",
+      "updated": "def api_profile():\n    err = require_api_key()\n    if err: return err\n    uid = request.args.get(\"id\")\n    return jsonify(query_profile(uid))",
+      "fix_explanation": "Missing authentication on endpoints (high). Added API key requirement using a secure environment-provided `ADMIN_API_KEY` header to protect endpoints from unauthenticated access."
+    },
+    {
+      "id": 9,
+      "file": "input.py",
+      "line_numbers": [34, 36],
+      "original": "print(log)",
+      "updated": "logger.info(\"transfer:%s:%s\", target, amt)",
+      "fix_explanation": "Insecure logging / use of print (low). Replaced plain prints with structured logging using Python's logging module."
+    }
+  ]
+}

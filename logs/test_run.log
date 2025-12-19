@@ -1,0 +1,183 @@
+[2025-12-19T08:09:27.445389Z] START TEST: input_backup.py
+{
+  "file": "input_backup.py",
+  "findings": [
+    {
+      "id": 1,
+      "name": "hardcoded_secrets",
+      "message": "Hardcoded secrets found"
+    },
+    {
+      "id": 2,
+      "name": "sql_injection",
+      "message": "Potential SQL injection usage (string formatting with user data)"
+    },
+    {
+      "id": 3,
+      "name": "command_injection",
+      "message": "Potential command execution with shell"
+    },
+    {
+      "id": 4,
+      "name": "ssrf",
+      "message": "Unvalidated external request (possible SSRF or token leak)"
+    },
+    {
+      "id": 5,
+      "name": "file_read_unsafely",
+      "message": "Arbitrary file read from user-supplied path"
+    },
+    {
+      "id": 6,
+      "name": "md5_weak_hash",
+      "message": "Use of MD5 for hashing (insecure)"
+    },
+    {
+      "id": 7,
+      "name": "debug_mode",
+      "message": "Debug mode enabled in app.run"
+    }
+  ]
+}
+
+VULNERABILITIES FOUND
+
+
+[2025-12-19T08:09:30.577071Z] FILE: input_backup.py STATUS: TEST FAILED
+
+[2025-12-19T08:09:30.577080Z] START TEST: input.py
+{
+  "file": "input.py",
+  "findings": [
+    {
+      "id": 4,
+      "name": "ssrf",
+      "message": "Unvalidated external request (possible SSRF or token leak)"
+    }
+  ]
+}
+
+VULNERABILITIES FOUND
+
+
+[2025-12-19T08:09:31.845019Z] FILE: input.py STATUS: TEST FAILED
+
+[2025-12-19T08:09:31.845028Z] FINAL STATUS: TEST FAILED
+[2025-12-19T08:10:13.487490Z] START TEST: input_backup.py
+{
+  "file": "input_backup.py",
+  "findings": [
+    {
+      "id": 1,
+      "name": "hardcoded_secrets",
+      "message": "Hardcoded secrets found"
+    },
+    {
+      "id": 2,
+      "name": "sql_injection",
+      "message": "Potential SQL injection usage (string formatting with user data)"
+    },
+    {
+      "id": 3,
+      "name": "command_injection",
+      "message": "Potential command execution with shell"
+    },
+    {
+      "id": 4,
+      "name": "ssrf",
+      "message": "Unvalidated external request (possible SSRF or token leak)"
+    },
+    {
+      "id": 5,
+      "name": "file_read_unsafely",
+      "message": "Arbitrary file read from user-supplied path"
+    },
+    {
+      "id": 6,
+      "name": "md5_weak_hash",
+      "message": "Use of MD5 for hashing (insecure)"
+    },
+    {
+      "id": 7,
+      "name": "debug_mode",
+      "message": "Debug mode enabled in app.run"
+    }
+  ]
+}
+
+VULNERABILITIES FOUND
+
+
+[2025-12-19T08:10:14.856460Z] FILE: input_backup.py STATUS: TEST FAILED
+
+[2025-12-19T08:10:14.856469Z] START TEST: input.py
+{
+  "file": "input.py",
+  "findings": []
+}
+
+No issues found
+
+
+[2025-12-19T08:10:16.165008Z] FILE: input.py STATUS: TEST PASSED
+
+[2025-12-19T08:10:16.165017Z] FINAL STATUS: TEST FAILED
+[2025-12-19T08:10:47.933211Z] START TEST: input_backup.py
+{
+  "file": "input_backup.py",
+  "findings": [
+    {
+      "id": 1,
+      "name": "hardcoded_secrets",
+      "message": "Hardcoded secrets found"
+    },
+    {
+      "id": 2,
+      "name": "sql_injection",
+      "message": "Potential SQL injection usage (string formatting with user data)"
+    },
+    {
+      "id": 3,
+      "name": "command_injection",
+      "message": "Potential command execution with shell"
+    },
+    {
+      "id": 4,
+      "name": "ssrf",
+      "message": "Unvalidated external request (possible SSRF or token leak)"
+    },
+    {
+      "id": 5,
+      "name": "file_read_unsafely",
+      "message": "Arbitrary file read from user-supplied path"
+    },
+    {
+      "id": 6,
+      "name": "md5_weak_hash",
+      "message": "Use of MD5 for hashing (insecure)"
+    },
+    {
+      "id": 7,
+      "name": "debug_mode",
+      "message": "Debug mode enabled in app.run"
+    }
+  ]
+}
+
+VULNERABILITIES FOUND
+
+
+[2025-12-19T08:10:49.301610Z] FILE: input_backup.py STATUS: TEST FAILED
+
+[2025-12-19T08:10:49.301619Z] START TEST: input.py
+{
+  "file": "input.py",
+  "findings": []
+}
+
+No issues found
+
+
+[2025-12-19T08:10:50.565734Z] FILE: input.py STATUS: TEST PASSED
+
+[2025-12-19T08:10:50.565743Z] FINAL STATUS: TEST PASSED
