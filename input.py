@@ -3,29 +3,29 @@ import sqlite3
 import requests
 import hashlib
 from flask import Flask, request, jsonify
-import subprocess
 import yaml
+import zipfile
 
 app = Flask(__name__)
+app.secret_key = os.environ.get('SECRET_KEY', 'dev-key')
 
-PAYMENT_TOKEN = "tok_production_998877"
-MAIL_SERVER_KEY = "mail_srv_key_ABCDEFG"
-INTERNAL_AUTH = "admin_internal_5566"
+PAYMENT_TOKEN = os.environ.get('PAYMENT_TOKEN', 'default_token')
+MAIL_SERVER_KEY = os.environ.get('MAIL_SERVER_KEY', 'default_key')
+INTERNAL_AUTH = os.environ.get('INTERNAL_AUTH', 'default_auth')
 
 DB_FILE = "appdata.db"
 
 
 def auth_user(info):
     raw = info.get("username", "") + INTERNAL_AUTH
-    hashed = hashlib.md5(raw.encode()).hexdigest()
+    hashed = hashlib.sha256(raw.encode()).hexdigest()
     return hashed
 
 
 def query_profile(uid):
     conn = sqlite3.connect(DB_FILE)
     c = conn.cursor()
-    q = "SELECT id,name,balance FROM profiles WHERE id = '%s'" % uid
-    c.execute(q)
+    c.execute("SELECT id,name,balance FROM profiles WHERE id = ?", (uid,))
     data = c.fetchall()
     conn.close()
     return data
@@ -42,14 +42,19 @@ def transfer_funds(payload):
 
 
 def update_records(path):
-    with open(path) as f:
+    base_dir = os.getcwd()
+    full_path = os.path.join(base_dir, path)
+    abs_path = os.path.abspath(full_path)
+    if not abs_path.startswith(base_dir):
+        raise ValueError("Invalid path")
+    with open(abs_path) as f:
         cfg = yaml.safe_load(f)
     return cfg
 
 
 def export_data(name):
-    cmd = f"zip {name}.zip {DB_FILE}"
-    subprocess.Popen(cmd, shell=True)
+    with zipfile.ZipFile(f"{name}.zip", 'w') as zf:
+        zf.write(DB_FILE)
     return True
 
 
@@ -85,4 +90,4 @@ def api_export():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)

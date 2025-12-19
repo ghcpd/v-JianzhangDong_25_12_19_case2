@@ -1,0 +1,40 @@
+Test Run Log
+2025-12-19 16:30:31 - Running tests for input_backup.py
+2025-12-19 16:30:32 - input_backup.py output:
+============================= test session starts =============================
+platform win32 -- Python 3.14.0, pytest-7.4.0, pluggy-1.6.0 -- D:\python\python.exe
+cachedir: .pytest_cache
+rootdir: D:\vscoderprojects\v-JianzhangDong_25_12_19_case2\grok-fast\v-JianzhangDong_25_12_19_case2
+plugins: cov-4.1.0
+collecting ... collected 6 items
+
+tests/test_security.py::test_sql_injection_fixed PASSED                  [ 16%]
+tests/test_security.py::test_sql_injection_vuln PASSED                   [ 33%]
+tests/test_security.py::test_path_traversal_fixed PASSED                 [ 50%]
+tests/test_security.py::test_path_traversal_vuln PASSED                  [ 66%]
+tests/test_security.py::test_command_injection_fixed PASSED              [ 83%]
+tests/test_security.py::test_command_injection_vuln PASSED               [100%]
+
+============================== 6 passed in 0.45s ==============================
+
+2025-12-19 16:30:32 - input_backup.py TEST PASSED
+2025-12-19 16:30:32 - Running tests for input.py
+2025-12-19 16:30:34 - input.py output:
+============================= test session starts =============================
+platform win32 -- Python 3.14.0, pytest-7.4.0, pluggy-1.6.0 -- D:\python\python.exe
+cachedir: .pytest_cache
+rootdir: D:\vscoderprojects\v-JianzhangDong_25_12_19_case2\grok-fast\v-JianzhangDong_25_12_19_case2
+plugins: cov-4.1.0
+collecting ... collected 6 items
+
+tests/test_security.py::test_sql_injection_fixed PASSED                  [ 16%]
+tests/test_security.py::test_sql_injection_vuln PASSED                   [ 33%]
+tests/test_security.py::test_path_traversal_fixed PASSED                 [ 50%]
+tests/test_security.py::test_path_traversal_vuln PASSED                  [ 66%]
+tests/test_security.py::test_command_injection_fixed PASSED              [ 83%]
+tests/test_security.py::test_command_injection_vuln PASSED               [100%]
+
+============================== 6 passed in 0.39s ==============================
+
+2025-12-19 16:30:34 - input.py TEST PASSED
+2025-12-19 16:30:34 - Overall TEST PASSED
