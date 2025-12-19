@@ -1,0 +1,91 @@
+{
+  "summary": {
+    "total_vulnerabilities": 7,
+    "critical": 3,
+    "high": 2,
+    "medium": 2,
+    "low": 0
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "input.py",
+      "line_numbers": [13, 14, 15],
+      "severity": "critical",
+      "vulnerability_type": "Hardcoded Secrets/Credentials",
+      "original": "PAYMENT_TOKEN = \"tok_production_998877\"\nMAIL_SERVER_KEY = \"mail_srv_key_ABCDEFG\"\nINTERNAL_AUTH = \"admin_internal_5566\"",
+      "updated": "PAYMENT_TOKEN = os.getenv(\"PAYMENT_TOKEN\", \"\")\nMAIL_SERVER_KEY = os.getenv(\"MAIL_SERVER_KEY\", \"\")\nINTERNAL_AUTH = os.getenv(\"INTERNAL_AUTH\", \"\")",
+      "fix_explanation": "Hardcoded secrets expose critical credentials in source code and version control. Fixed by loading secrets from environment variables, which allows secure configuration management without exposing secrets in the repository. Use .env files or secure secret management systems (AWS Secrets Manager, Azure Key Vault, etc.) in production."
+    },
+    {
+      "id": 2,
+      "file": "input.py",
+      "line_numbers": [25],
+      "severity": "critical",
+      "vulnerability_type": "SQL Injection",
+      "original": "q = \"SELECT id,name,balance FROM profiles WHERE id = '%s'\" % uid\nc.execute(q)",
+      "updated": "q = \"SELECT id,name,balance FROM profiles WHERE id = ?\"\nc.execute(q, (uid,))",
+      "fix_explanation": "String formatting in SQL queries allows attackers to inject malicious SQL code. Fixed by using parameterized queries (prepared statements) which separate SQL logic from data, preventing SQL injection attacks. Also added input validation to ensure uid is a valid number."
+    },
+    {
+      "id": 3,
+      "file": "input.py",
+      "line_numbers": [40, 41],
+      "severity": "critical",
+      "vulnerability_type": "Command Injection",
+      "original": "cmd = f\"zip {name}.zip {DB_FILE}\"\nsubprocess.Popen(cmd, shell=True)",
+      "updated": "cmd = [\"zip\", f\"{name}.zip\", DB_FILE]\nsubprocess.run(cmd, check=True, timeout=30, capture_output=True)",
+      "fix_explanation": "Using shell=True with user-supplied input (name parameter) allows command injection attacks. Fixed by using subprocess.run() with command as a list (no shell), and added input validation to only allow alphanumeric characters, hyphens, and underscores in the name parameter. Added timeout and error handling for robustness."
+    },
+    {
+      "id": 4,
+      "file": "input.py",
+      "line_numbers": [36, 37],
+      "severity": "high",
+      "vulnerability_type": "Sensitive Data Exposure / Insecure Data Handling",
+      "original": "print(log)\nresp = requests.post(url, json={\"token\": PAYMENT_TOKEN, \"amount\": amount})",
+      "updated": "logger.info(log)\nheaders = {\"Authorization\": f\"Bearer {PAYMENT_TOKEN}\"}\nresp = requests.post(url, json={\"amount\": amount}, headers=headers, timeout=5)",
+      "fix_explanation": "Payment tokens were exposed in request JSON body and console output (print). Fixed by: 1) Using proper logging instead of print, 2) Moving the token to Authorization header instead of JSON body, 3) Removing the token from request JSON payload. This follows REST API security best practices and reduces token exposure surface."
+    },
+    {
+      "id": 5,
+      "file": "input.py",
+      "line_numbers": [20, 21],
+      "severity": "high",
+      "vulnerability_type": "Weak Cryptographic Algorithm",
+      "original": "import hashlib\nhashed = hashlib.md5(raw.encode()).hexdigest()",
+      "updated": "import hmac\nhashed = hmac.new(INTERNAL_AUTH.encode(), raw, hashlib.sha256).hexdigest()",
+      "fix_explanation": "MD5 is cryptographically broken and unsuitable for authentication. Fixed by using HMAC-SHA256, which provides proper cryptographic authentication. HMAC combines a cryptographic hash function (SHA256) with a secret key, providing both integrity and authenticity verification."
+    },
+    {
+      "id": 6,
+      "file": "input.py",
+      "line_numbers": [47],
+      "severity": "high",
+      "vulnerability_type": "Debug Mode Enabled in Production",
+      "original": "app.run(debug=True)",
+      "updated": "debug_mode = os.getenv(\"FLASK_DEBUG\", \"False\").lower() == \"true\"\napp.run(debug=debug_mode)",
+      "fix_explanation": "Flask debug mode in production exposes sensitive information, allows arbitrary code execution, and significantly reduces application security. Fixed by making debug mode configurable via environment variable (defaults to False/disabled). Debug mode should only be enabled during development."
+    },
+    {
+      "id": 7,
+      "file": "input.py",
+      "line_numbers": [44, 45],
+      "severity": "medium",
+      "vulnerability_type": "Path Traversal / Directory Traversal",
+      "original": "def update_records(path):\n    with open(path) as f:\n        cfg = yaml.safe_load(f)\n    return cfg",
+      "updated": "def update_records(path):\n    config_dir = Path(\"config\").resolve()\n    file_path = Path(path).resolve()\n    if not str(file_path).startswith(str(config_dir)):\n        logger.warning(f\"Attempted unauthorized file access: {path}\")\n        return None\n    try:\n        with open(file_path) as f:\n            cfg = yaml.safe_load(f)\n        return cfg\n    except Exception as e:\n        logger.error(f\"Error loading config: {str(e)}\")\n        return None",
+      "fix_explanation": "User-supplied file paths without validation allow directory traversal attacks to read arbitrary files. Fixed by: 1) Validating that the resolved file path is within the allowed config directory, 2) Using Path.resolve() to handle symlinks and relative paths correctly, 3) Adding error handling for file access failures."
+    },
+    {
+      "id": 8,
+      "file": "input.py",
+      "line_numbers": [1, 2, 3, 4, 5, 6, 7],
+      "severity": "medium",
+      "vulnerability_type": "Missing Input Validation and Logging",
+      "original": "import os\nimport sqlite3\nimport requests\nimport hashlib\nfrom flask import Flask, request, jsonify\nimport subprocess\nimport yaml",
+      "updated": "import os\nimport sqlite3\nimport requests\nimport hmac\nfrom flask import Flask, request, jsonify\nimport subprocess\nimport yaml\nfrom pathlib import Path\nimport shlex\nimport logging",
+      "fix_explanation": "Added proper logging instead of print statements for audit trails and debugging. Added logging configuration at module level. Added Path import for secure path handling, and shlex for shell-safe escaping (though command list format is preferred). Comprehensive input validation added to all user-facing functions with proper error handling and logging of security-related events."
+    }
+  ]
+}
