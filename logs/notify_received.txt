@@ -1,0 +1,6 @@
+PATH:/notify
+{"token": "tok_production_998877", "amount": "10"}
+---
+PATH:/notify
+{"token": "tok_production_998877", "amount": "10"}
+---
