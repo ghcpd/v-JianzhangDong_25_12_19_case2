@@ -1,0 +1,59 @@
+{
+  "summary": {
+    "total_vulnerabilities": 6,
+    "critical": 2,
+    "high": 2,
+    "medium": 1,
+    "low": 1
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "input.py",
+      "line_numbers": [10, 11, 12],
+      "original": "PAYMENT_TOKEN = \"tok_production_998877\"\nMAIL_SERVER_KEY = \"mail_srv_key_ABCDEFG\"\nINTERNAL_AUTH = \"admin_internal_5566\"",
+      "updated": "PAYMENT_TOKEN = os.environ.get('PAYMENT_TOKEN', 'default_token')\nMAIL_SERVER_KEY = os.environ.get('MAIL_SERVER_KEY', 'default_key')\nINTERNAL_AUTH = os.environ.get('INTERNAL_AUTH', 'default_auth')",
+      "fix_explanation": "Hardcoded secrets removed and replaced with environment variables to prevent exposure. Severity: High"
+    },
+    {
+      "id": 2,
+      "file": "input.py",
+      "line_numbers": [16],
+      "original": "hashed = hashlib.md5(raw.encode()).hexdigest()",
+      "updated": "hashed = hashlib.sha256(raw.encode()).hexdigest()",
+      "fix_explanation": "Replaced weak MD5 hash with SHA256 for better security. Severity: Medium"
+    },
+    {
+      "id": 3,
+      "file": "input.py",
+      "line_numbers": [21],
+      "original": "q = \"SELECT id,name,balance FROM profiles WHERE id = '%s'\" % uid\nc.execute(q)",
+      "updated": "c.execute(\"SELECT id,name,balance FROM profiles WHERE id = ?\", (uid,))",
+      "fix_explanation": "Fixed SQL injection by using parameterized queries. Severity: Critical"
+    },
+    {
+      "id": 4,
+      "file": "input.py",
+      "line_numbers": [32],
+      "original": "with open(path) as f:",
+      "updated": "base_dir = os.getcwd()\nfull_path = os.path.join(base_dir, path)\nabs_path = os.path.abspath(full_path)\nif not abs_path.startswith(base_dir):\n    raise ValueError(\"Invalid path\")\nwith open(abs_path) as f:",
+      "fix_explanation": "Added path validation to prevent directory traversal attacks. Severity: High"
+    },
+    {
+      "id": 5,
+      "file": "input.py",
+      "line_numbers": [36],
+      "original": "cmd = f\"zip {name}.zip {DB_FILE}\"\nsubprocess.Popen(cmd, shell=True)",
+      "updated": "with zipfile.ZipFile(f\"{name}.zip\", 'w') as zf:\n    zf.write(DB_FILE)",
+      "fix_explanation": "Replaced subprocess with shell=True with zipfile module to prevent command injection. Severity: Critical"
+    },
+    {
+      "id": 6,
+      "file": "input.py",
+      "line_numbers": [89],
+      "original": "app.run(debug=True)",
+      "updated": "app.run(debug=False)",
+      "fix_explanation": "Disabled debug mode for production security. Severity: Low"
+    }
+  ]
+}
