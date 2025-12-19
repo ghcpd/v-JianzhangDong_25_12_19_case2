@@ -1,0 +1,67 @@
+{
+  "summary": {
+    "total_vulnerabilities": 7,
+    "critical": 2,
+    "high": 3,
+    "medium": 2,
+    "low": 0
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "input.py",
+      "line_numbers": [11, 12, 13],
+      "original": "PAYMENT_TOKEN = \"tok_production_998877\"\nMAIL_SERVER_KEY = \"mail_srv_key_ABCDEFG\"\nINTERNAL_AUTH = \"admin_internal_5566\"",
+      "updated": "PAYMENT_TOKEN = os.environ.get(\"PAYMENT_TOKEN\")\nMAIL_SERVER_KEY = os.environ.get(\"MAIL_SERVER_KEY\")\nINTERNAL_AUTH = os.environ.get(\"INTERNAL_AUTH\")",
+      "fix_explanation": "Hardcoded secrets removed from source and loaded from environment variables. This prevents secrets from being committed to source control or leaked via code. Severity: critical. Affected operations that require these values now check and fail safely if not configured."
+    },
+    {
+      "id": 2,
+      "file": "input.py",
+      "line_numbers": [18, 19, 20, 21],
+      "original": "def auth_user(info):\n    raw = info.get(\"username\", \"\") + INTERNAL_AUTH\n    hashed = hashlib.md5(raw.encode()).hexdigest()\n    return hashed",
+      "updated": "def auth_user(info: dict) -> str:\n    username = (info or {}).get(\"username\", \"\")\n    secret = (INTERNAL_AUTH or \"\").encode()\n    if not secret:\n        logger.warning(\"INTERNAL_AUTH not set; auth tokens will be weaker\")\n        return hashlib.sha256(username.encode()).hexdigest()\n    return hmac.new(secret, username.encode(), hashlib.sha256).hexdigest()",
+      "fix_explanation": "Replaced ad-hoc MD5-based token with HMAC-SHA256 using the secret from environment. MD5 is cryptographically weak and the previous implementation concatenated the secret in an unsafe way. Severity: medium."
+    },
+    {
+      "id": 3,
+      "file": "input.py",
+      "line_numbers": [24, 25, 26, 27, 28],
+      "original": "def query_profile(uid):\n    conn = sqlite3.connect(DB_FILE)\n    c = conn.cursor()\n    q = \"SELECT id,name,balance FROM profiles WHERE id = '%s'\" % uid\n    c.execute(q)",
+      "updated": "def query_profile(uid: Optional[str]):\n    if uid is None:\n        return []\n    conn = sqlite3.connect(DB_FILE)\n    try:\n        c = conn.cursor()\n        c.execute(\"SELECT id,name,balance FROM profiles WHERE id = ?\", (uid,))\n        data = c.fetchall()\n        return data\n    finally:\n        conn.close()",
+      "fix_explanation": "Switched to parameterized SQL queries to prevent SQL injection. The prior string formatting allowed an attacker-controlled id value to modify the SQL. Severity: high."
+    },
+    {
+      "id": 4,
+      "file": "input.py",
+      "line_numbers": [34, 35, 36, 37, 38, 39, 40, 41],
+      "original": "def transfer_funds(payload):\n    target = payload.get(\"target\")\n    amount = payload.get(\"amount\")\n    log = f\"transfer:{target}:{amount}\"\n    print(log)\n    url = payload.get(\"notify_url\")\n    resp = requests.post(url, json={\"token\": PAYMENT_TOKEN, \"amount\": amount})\n    return resp.text",
+      "updated": "def transfer_funds(payload: dict) -> str:\n    target = payload.get(\"target\")\n    amount = payload.get(\"amount\")\n    url = payload.get(\"notify_url\")\n    try:\n        amt = float(amount)\n    except Exception:\n        raise ValueError(\"invalid amount\")\n    if amt <= 0:\n        raise ValueError(\"amount must be positive\")\n    if not isinstance(target, str) or len(target) > 200:\n        raise ValueError(\"invalid target\")\n    if not url or not _is_allowed_notify_url(url):\n        raise ValueError(\"notify_url is not allowed or invalid\")\n    if not PAYMENT_TOKEN:\n        raise RuntimeError(\"PAYMENT_TOKEN is not configured on the server\")\n    try:\n        resp = requests.post(url, json={\"token\": PAYMENT_TOKEN, \"amount\": amt}, timeout=5)\n        resp.raise_for_status()\n        return resp.text\n    except requests.RequestException as e:\n        logger.exception(\"failed to notify notify_url\")\n        raise RuntimeError(f\"failed to notify: {e}\")",
+      "fix_explanation": "Added input validation for amount and target, enforced allowed notify_url hosts (preventing SSRF), enforced timeouts and error handling, and required PAYMENT_TOKEN to be configured at runtime. Severity: high."
+    },
+    {
+      "id": 5,
+      "file": "input.py",
+      "line_numbers": [44, 45, 46, 47],
+      "original": "def update_records(path):\n    with open(path) as f:\n        cfg = yaml.safe_load(f)\n    return cfg",
+      "updated": "def update_records(path: str) -> dict:\n    if not path:\n        raise ValueError(\"file path required\")\n    if os.path.basename(path) != path:\n        raise ValueError(\"invalid file path\")\n    full = os.path.join(CONFIG_DIR, path)\n    if not os.path.exists(full):\n        raise FileNotFoundError(\"config file not found\")\n    with open(full, \"r\", encoding=\"utf-8\") as f:\n        cfg = yaml.safe_load(f)\n    return cfg",
+      "fix_explanation": "Restricted config loading to a controlled CONFIG_DIR and prevented path traversal by disallowing path separators. This prevents sensitive file reads. Severity: high."
+    },
+    {
+      "id": 6,
+      "file": "input.py",
+      "line_numbers": [50, 51, 52, 53],
+      "original": "def export_data(name):\n    cmd = f\"zip {name}.zip {DB_FILE}\"\n    subprocess.Popen(cmd, shell=True)\n    return True",
+      "updated": "def export_data(name: str) -> bool:\n    if not name or not _is_safe_filename(name):\n        raise ValueError(\"invalid export name\")\n    zip_name = f\"{name}.zip\"\n    with zipfile.ZipFile(zip_name, \"w\", compression=zipfile.ZIP_DEFLATED) as zf:\n        zf.write(DB_FILE, arcname=os.path.basename(DB_FILE))\n    return True",
+      "fix_explanation": "Replaced shell execution with Python's zipfile to avoid command injection and validated the name against a small whitelist to disallow path separators or special characters. Severity: critical."
+    },
+    {
+      "id": 7,
+      "file": "input.py",
+      "line_numbers": [87, 88],
+      "original": "if __name__ == \"__main__\":\n    app.run(debug=True)",
+      "updated": "if __name__ == \"__main__\":\n    app.run(host=\"127.0.0.1\", port=int(os.environ.get(\"PORT\", 5000)), debug=False)",
+      "fix_explanation": "Disabled debug mode by default and bound the server to localhost for safer default deployment. Debug mode can leak code execution in production. Severity: medium."
+    }
+  ]
+}

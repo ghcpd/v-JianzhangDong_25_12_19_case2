@@ -1,0 +1,249 @@
+[2025-12-19T07:54:40.000000+00:00] LOG CLEARED BY AUDIT
+
+        "expected in backup but NOT found"
+      ]
+    },
+    {
+      "id": "sql_param",
+      "description": "parameterized SQL (placeholder '?')",
+      "pattern": "WHERE\\s+[^\\n]*=\\s*\\?",
+      "found_in_backup": false,
+      "found_in_patched": true,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "subprocess_zip_shell",
+      "description": "subprocess with shell zip command",
+      "pattern": "zip\\s+\\{?name\\}?|subprocess\\.Popen\\([^\\)]*shell\\s*=\\s*True",
+      "found_in_backup": true,
+      "found_in_patched": false,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "zipfile_used",
+      "description": "use of python zipfile module",
+      "pattern": "import\\s+zipfile|zipfile\\.ZipFile",
+      "found_in_backup": false,
+      "found_in_patched": true,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "open_path_direct",
+      "description": "open(path) (arbitrary file read)",
+      "pattern": "open\\(\\s*path\\s*\\)",
+      "found_in_backup": true,
+      "found_in_patched": false,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "config_dir_check",
+      "description": "config dir or basename check present",
+      "pattern": "CONFIG_DIR|os\\.path\\.basename\\(path\\)\\s*!=\\s*path",
+      "found_in_backup": false,
+      "found_in_patched": true,
+      "ok": true,
+      "notes": []
+    }
+  ]
+}
+[2025-12-19T07:54:05.939965+00:00] TEST FAILED
+[2025-12-19T07:54:18.781409+00:00] STATIC TEST SUMMARY: overall_ok=True
+{
+  "timestamp": "2025-12-19T07:54:18.781409+00:00",
+  "overall_ok": true,
+  "results": [
+    {
+      "id": "hardcoded_payment_token",
+      "description": "hardcoded PAYMENT_TOKEN string",
+      "pattern": "PAYMENT_TOKEN\\s*=\\s*[\\\"'].+[\\\"']",
+      "found_in_backup": true,
+      "found_in_patched": false,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "hardcoded_internal_auth",
+      "description": "hardcoded INTERNAL_AUTH",
+      "pattern": "INTERNAL_AUTH\\s*=\\s*[\\\"'].+[\\\"']",
+      "found_in_backup": true,
+      "found_in_patched": false,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "md5_auth",
+      "description": "use of hashlib.md5 for auth",
+      "pattern": "hashlib\\.md5\\s*\\(",
+      "found_in_backup": true,
+      "found_in_patched": false,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "hmac_auth",
+      "description": "use of hmac for auth",
+      "pattern": "hmac\\.new\\s*\\(",
+      "found_in_backup": false,
+      "found_in_patched": true,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "sql_injection_fmt",
+      "description": "unparameterized SQL (%s style or % uid string-format)",
+      "pattern": "%\\s*uid|WHERE\\s+[^\\n]*=\\s*'%%s'",
+      "found_in_backup": true,
+      "found_in_patched": false,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "sql_param",
+      "description": "parameterized SQL (placeholder '?')",
+      "pattern": "WHERE\\s+[^\\n]*=\\s*\\?",
+      "found_in_backup": false,
+      "found_in_patched": true,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "subprocess_zip_shell",
+      "description": "subprocess with shell zip command",
+      "pattern": "zip\\s+\\{?name\\}?|subprocess\\.Popen\\([^\\)]*shell\\s*=\\s*True",
+      "found_in_backup": true,
+      "found_in_patched": false,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "zipfile_used",
+      "description": "use of python zipfile module",
+      "pattern": "import\\s+zipfile|zipfile\\.ZipFile",
+      "found_in_backup": false,
+      "found_in_patched": true,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "open_path_direct",
+      "description": "open(path) (arbitrary file read)",
+      "pattern": "open\\(\\s*path\\s*\\)",
+      "found_in_backup": true,
+      "found_in_patched": false,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "config_dir_check",
+      "description": "config dir or basename check present",
+      "pattern": "CONFIG_DIR|os\\.path\\.basename\\(path\\)\\s*!=\\s*path",
+      "found_in_backup": false,
+      "found_in_patched": true,
+      "ok": true,
+      "notes": []
+    }
+  ]
+}
+[2025-12-19T07:54:18.781409+00:00] TEST PASSED
+[2025-12-19T07:56:54.086978+00:00] STATIC TEST SUMMARY: overall_ok=True
+{
+  "timestamp": "2025-12-19T07:56:54.086978+00:00",
+  "overall_ok": true,
+  "results": [
+    {
+      "id": "hardcoded_payment_token",
+      "description": "hardcoded PAYMENT_TOKEN string",
+      "pattern": "PAYMENT_TOKEN\\s*=\\s*[\\\"'].+[\\\"']",
+      "found_in_backup": true,
+      "found_in_patched": false,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "hardcoded_internal_auth",
+      "description": "hardcoded INTERNAL_AUTH",
+      "pattern": "INTERNAL_AUTH\\s*=\\s*[\\\"'].+[\\\"']",
+      "found_in_backup": true,
+      "found_in_patched": false,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "md5_auth",
+      "description": "use of hashlib.md5 for auth",
+      "pattern": "hashlib\\.md5\\s*\\(",
+      "found_in_backup": true,
+      "found_in_patched": false,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "hmac_auth",
+      "description": "use of hmac for auth",
+      "pattern": "hmac\\.new\\s*\\(",
+      "found_in_backup": false,
+      "found_in_patched": true,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "sql_injection_fmt",
+      "description": "unparameterized SQL (%s style or % uid string-format)",
+      "pattern": "%\\s*uid|WHERE\\s+[^\\n]*=\\s*'%%s'",
+      "found_in_backup": true,
+      "found_in_patched": false,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "sql_param",
+      "description": "parameterized SQL (placeholder '?')",
+      "pattern": "WHERE\\s+[^\\n]*=\\s*\\?",
+      "found_in_backup": false,
+      "found_in_patched": true,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "subprocess_zip_shell",
+      "description": "subprocess with shell zip command",
+      "pattern": "zip\\s+\\{?name\\}?|subprocess\\.Popen\\([^\\)]*shell\\s*=\\s*True",
+      "found_in_backup": true,
+      "found_in_patched": false,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "zipfile_used",
+      "description": "use of python zipfile module",
+      "pattern": "import\\s+zipfile|zipfile\\.ZipFile",
+      "found_in_backup": false,
+      "found_in_patched": true,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "open_path_direct",
+      "description": "open(path) (arbitrary file read)",
+      "pattern": "open\\(\\s*path\\s*\\)",
+      "found_in_backup": true,
+      "found_in_patched": false,
+      "ok": true,
+      "notes": []
+    },
+    {
+      "id": "config_dir_check",
+      "description": "config dir or basename check present",
+      "pattern": "CONFIG_DIR|os\\.path\\.basename\\(path\\)\\s*!=\\s*path",
+      "found_in_backup": false,
+      "found_in_patched": true,
+      "ok": true,
+      "notes": []
+    }
+  ]
+}
+[2025-12-19T07:56:54.086978+00:00] TEST PASSED
