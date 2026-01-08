@@ -1,0 +1,76 @@
+[2025-12-19 15:36:27] Running tests with: cmd /c run_test.bat
+transfer:2:10
+[2025-12-19 07:36:27] input_backup.py => PASSED
+ - ok: backup: SQL injection observed (returned multiple rows)
+ - ok: backup: transfer_funds sent token to notify_url
+ - ok: backup: export_data invoked shell command
+ - ok: backup: update_records allowed reading arbitrary file
+INFO:input_fixed:transfer:2:10
+INFO:input_fixed:created archive D:\projects\v-JianzhangDong_25_12_19_case2\oswe-mini-m22a5s330\v-JianzhangDong_25_12_19_case2\fixed_test.zip
+[2025-12-19 07:36:27] input.py => PASSED
+ - ok: fixed: query_profile is not vulnerable to SQL injection
+ - ok: fixed: transfer_funds sent token only to allowed host
+ - ok: fixed: transfer_funds rejected private host as expected
+ - ok: fixed: export_data used shutil.make_archive
+ - ok: fixed: update_records read config inside configs/
+ - ok: fixed: update_records blocked outside file as expected
+{
+  "timestamp": "2025-12-19 07:36:27",
+  "results": [
+    {
+      "file": "input_backup.py",
+      "passed": true,
+      "details": [
+        {
+          "status": "ok",
+          "message": "backup: SQL injection observed (returned multiple rows)"
+        },
+        {
+          "status": "ok",
+          "message": "backup: transfer_funds sent token to notify_url"
+        },
+        {
+          "status": "ok",
+          "message": "backup: export_data invoked shell command"
+        },
+        {
+          "status": "ok",
+          "message": "backup: update_records allowed reading arbitrary file"
+        }
+      ]
+    },
+    {
+      "file": "input.py",
+      "passed": true,
+      "details": [
+        {
+          "status": "ok",
+          "message": "fixed: query_profile is not vulnerable to SQL injection"
+        },
+        {
+          "status": "ok",
+          "message": "fixed: transfer_funds sent token only to allowed host"
+        },
+        {
+          "status": "ok",
+          "message": "fixed: transfer_funds rejected private host as expected"
+        },
+        {
+          "status": "ok",
+          "message": "fixed: export_data used shutil.make_archive"
+        },
+        {
+          "status": "ok",
+          "message": "fixed: update_records read config inside configs/"
+        },
+        {
+          "status": "ok",
+          "message": "fixed: update_records blocked outside file as expected"
+        }
+      ]
+    }
+  ],
+  "overall": true
+}
+
+[2025-12-19 15:36:27] TEST PASSED

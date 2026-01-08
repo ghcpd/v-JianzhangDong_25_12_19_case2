@@ -1,0 +1,75 @@
+{
+  "summary": {
+    "total_vulnerabilities": 8,
+    "critical": 4,
+    "high": 3,
+    "medium": 1,
+    "low": 0
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "input.py",
+      "line_numbers": [11, 12, 13],
+      "original": "PAYMENT_TOKEN = \"tok_production_998877\"\nMAIL_SERVER_KEY = \"mail_srv_key_ABCDEFG\"\nINTERNAL_AUTH = \"admin_internal_5566\"",
+      "updated": "PAYMENT_TOKEN = os.environ.get(\"PAYMENT_TOKEN\")\nMAIL_SERVER_KEY = os.environ.get(\"MAIL_SERVER_KEY\")\nINTERNAL_AUTH = os.environ.get(\"INTERNAL_AUTH\")",
+      "fix_explanation": "Hardcoded secrets removed from source; secrets must be provided through environment variables. Severity: Critical."
+    },
+    {
+      "id": 2,
+      "file": "input.py",
+      "line_numbers": [18, 19, 20],
+      "original": "raw = info.get(\"username\", \"\") + INTERNAL_AUTH\nhashed = hashlib.md5(raw.encode()).hexdigest()\nreturn hashed",
+      "updated": "Use HMAC-SHA256 with INTERNAL_AUTH key: digest = hmac.new(INTERNAL_AUTH.encode(), username.encode(), hashlib.sha256).hexdigest()",
+      "fix_explanation": "Replaced obsolete MD5 construction with HMAC-SHA256 for authentication token generation. Severity: Medium."
+    },
+    {
+      "id": 3,
+      "file": "input.py",
+      "line_numbers": [27],
+      "original": "q = \"SELECT id,name,balance FROM profiles WHERE id = '%s'\" % uid\nc.execute(q)",
+      "updated": "c.execute(\"SELECT id,name,balance FROM profiles WHERE id = ?\", (uid,))",
+      "fix_explanation": "Parameterized SQL query to prevent SQL injection. Severity: Critical."
+    },
+    {
+      "id": 4,
+      "file": "input.py",
+      "line_numbers": [50, 51, 52],
+      "original": "cmd = f\"zip {name}.zip {DB_FILE}\"\nsubprocess.Popen(cmd, shell=True)",
+      "updated": "Use shutil.make_archive after sanitizing name and avoiding shell invocation: shutil.make_archive(str(base_name), 'zip', root_dir='.', base_dir=str(db_path))",
+      "fix_explanation": "Removed shell command execution and implemented safe archive creation to prevent command injection and race conditions. Severity: Critical."
+    },
+    {
+      "id": 5,
+      "file": "input.py",
+      "line_numbers": [39, 40],
+      "original": "url = payload.get(\"notify_url\")\nresp = requests.post(url, json={\"token\": PAYMENT_TOKEN, \"amount\": amount})",
+      "updated": "Validate notify_url (scheme, hostname), reject private/internal IPs, enforce allowlist if configured, and use requests.post with timeout and limited payload",
+      "fix_explanation": "Mitigated SSRF by validating notify_url and not sending secrets to arbitrary hosts. Severity: Critical/High."
+    },
+    {
+      "id": 6,
+      "file": "input.py",
+      "line_numbers": [44, 45, 46],
+      "original": "with open(path) as f:\n    cfg = yaml.safe_load(f)\nreturn cfg",
+      "updated": "Only allow reading files from a dedicated configs/ directory; resolve and check path is within that directory before loading with yaml.safe_load",
+      "fix_explanation": "Prevented arbitrary local file read/path traversal by restricting config file reads to a safe directory. Severity: High."
+    },
+    {
+      "id": 7,
+      "file": "input.py",
+      "line_numbers": [87, 88],
+      "original": "if __name__ == \"__main__\":\n    app.run(debug=True)",
+      "updated": "app.run(debug=False)",
+      "fix_explanation": "Disabled debug mode in application entry point to avoid exposing the interactive debugger and stack traces. Severity: High."
+    },
+    {
+      "id": 8,
+      "file": "input.py",
+      "line_numbers": [34, 35],
+      "original": "log = f\"transfer:{target}:{amount}\"\nprint(log)",
+      "updated": "Use structured logging: logger.info(\"transfer:%s:%s\", target, amount)",
+      "fix_explanation": "Replaced print statements with logging; prints may leak information to stdout and are not suitable for production. Severity: Low."
+    }
+  ]
+}
